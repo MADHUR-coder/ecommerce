@@ -1,0 +1,611 @@
+:root {
+    --page-background: var(--surface);
+    --surface-background: var(--surface);
+    --card-background: var(--background);
+    --text-primary: var(--text);
+    --text-secondary: var(--muted);
+    --border-color: var(--border);
+    --primary-foreground: var(--primary);
+    --button-primary-background: var(--primary);
+    --button-primary-text: #fff;
+    --button-secondary-background: transparent;
+    --button-secondary-text: var(--text);
+    --input-background: var(--background);
+    --dropdown-background: var(--background);
+    --toast-background: var(--text);
+    --toast-text: #fff;
+    --navigation-background: var(--background);
+    --footer-background: var(--background);
+    --table-background: var(--background);
+    --table-header-background: #fafbfd;
+    --hover-background: #f8fafc;
+    --modal-background: var(--background);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: #111827;
+    --surface: #0b1220;
+    --text: #e5e7eb;
+    --muted: #a1acc0;
+    --border: #2a3547;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #34d399;
+    --danger: #f87171;
+    --warning: #fbbf24;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+    --shadow-md: 0 5px 16px rgba(0, 0, 0, .3);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, .34);
+    --table-header-background: #182233;
+    --hover-background: #1a2638;
+    --input-background: #0d1625;
+    --button-secondary-text: var(--text);
+    --toast-background: #182233;
+    --toast-text: var(--text);
+    --primary-foreground: #9dbaff;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background: var(--page-background);
+    color: var(--text);
+}
+
+input,
+select,
+textarea {
+    color-scheme: inherit;
+}
+
+.form-control,
+.header-search input,
+.admin-field input,
+.admin-field textarea,
+.admin-field select,
+.admin-search input,
+.admin-toolbar select,
+.admin-toolbar input[type="date"],
+.admin-inline-input,
+.admin-order-status-select {
+    background-color: var(--input-background);
+    color: var(--text);
+}
+
+.form-control::placeholder,
+.header-search input::placeholder,
+.admin-field input::placeholder,
+.admin-field textarea::placeholder {
+    color: var(--muted);
+    opacity: .8;
+}
+
+.theme-toggle {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card-background);
+    color: var(--text-primary);
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.mobile-menu-btn {
+    display: none;
+}
+
+.theme-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.admin-theme-toggle {
+    width: 36px;
+    height: 36px;
+    margin-left: 0;
+    cursor: pointer;
+}
+
+.admin-login-tools {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+.btn-primary,
+.admin-button-primary {
+    background-color: var(--button-primary-background);
+    color: var(--button-primary-text);
+}
+
+.btn-outline {
+    border-color: var(--border-color);
+    background-color: var(--button-secondary-background);
+    color: var(--button-secondary-text);
+}
+
+.category-card {
+    display: flex;
+    min-height: 145px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-background);
+    color: var(--text-primary);
+}
+
+.category-card h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.category-card:hover {
+    color: var(--primary);
+}
+
+.category-card .category-icon {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 13px;
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--primary-foreground);
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.category-card:hover .category-icon {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .nav-links a:hover,
+:root[data-theme="dark"] .nav-links a[aria-current="page"],
+:root[data-theme="dark"] .icon-btn:hover,
+:root[data-theme="dark"] .avatar-btn:hover,
+:root[data-theme="dark"] .theme-toggle:hover,
+:root[data-theme="dark"] .category-card:hover,
+:root[data-theme="dark"] .pd-category,
+:root[data-theme="dark"] .forgot-link,
+:root[data-theme="dark"] .auth-footer a,
+:root[data-theme="dark"] .footer-col a:hover,
+:root[data-theme="dark"] .admin-eyebrow,
+:root[data-theme="dark"] .admin-text-link,
+:root[data-theme="dark"] .admin-login-brand > span,
+:root[data-theme="dark"] .admin-brand-name > span,
+:root[data-theme="dark"] .admin-back-link:hover,
+:root[data-theme="dark"] .contact-details a,
+:root[data-theme="dark"] .contact-socials a {
+    color: var(--primary-foreground);
+}
+
+:root[data-theme="dark"] .category-card:hover .category-icon {
+    background: #1b2b48;
+}
+
+:root[data-theme="dark"] .header,
+:root[data-theme="dark"] .footer,
+:root[data-theme="dark"] .account-dropdown,
+:root[data-theme="dark"] .header-search,
+:root[data-theme="dark"] .product-card,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .cart-item,
+:root[data-theme="dark"] .cart-summary,
+:root[data-theme="dark"] .form-section,
+:root[data-theme="dark"] .checkout-summary,
+:root[data-theme="dark"] .wishlist-empty,
+:root[data-theme="dark"] .contact-form,
+:root[data-theme="dark"] .account-profile,
+:root[data-theme="dark"] .account-order,
+:root[data-theme="dark"] .account-empty {
+    background-color: var(--card-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .header {
+    background-color: var(--navigation-background);
+}
+
+:root[data-theme="dark"] .footer {
+    background-color: var(--footer-background);
+}
+
+:root[data-theme="dark"] .header {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+:root[data-theme="dark"] .nav-links.active,
+:root[data-theme="dark"] .account-dropdown {
+    background: var(--dropdown-background);
+}
+
+.account-dropdown,
+.header-search {
+    background-color: var(--dropdown-background);
+}
+
+:root[data-theme="dark"] .avatar-btn:not(.avatar-default) {
+    border-color: var(--border);
+    background: #1b2940;
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .icon-btn:hover,
+:root[data-theme="dark"] .avatar-btn:hover {
+    background: var(--hover-background);
+}
+
+:root[data-theme="dark"] .footer {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .footer-bottom,
+:root[data-theme="dark"] .nav-links.active a {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .account-dropdown a,
+:root[data-theme="dark"] .account-dropdown button {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .account-dropdown a:hover,
+:root[data-theme="dark"] .account-dropdown button:hover {
+    background: var(--hover-background);
+}
+
+:root[data-theme="dark"] .about-mission {
+    background: #121e30;
+}
+
+:root[data-theme="dark"] .about-story,
+:root[data-theme="dark"] .contact-details > p,
+:root[data-theme="dark"] .contact-socials {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .about-hero-copy > p:last-child,
+:root[data-theme="dark"] .about-story > p,
+:root[data-theme="dark"] .contact-heading > p:last-child,
+:root[data-theme="dark"] .contact-details > p,
+:root[data-theme="dark"] .account-profile p,
+:root[data-theme="dark"] .account-order span {
+    color: var(--muted);
+}
+
+:root[data-theme="dark"] .about-values .value-card,
+:root[data-theme="dark"] .value-card {
+    border-color: var(--border);
+    background: var(--card-background);
+}
+
+:root[data-theme="dark"] .value-card p {
+    color: var(--muted);
+}
+
+:root[data-theme="dark"] .contact-form {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .contact-feedback.success {
+    color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .info-page .btn,
+:root[data-theme="dark"] .account-page .btn {
+    color: inherit;
+}
+
+:root[data-theme="dark"] .btn-outline {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .btn-outline:hover {
+    border-color: var(--primary);
+    color: #93b4ff;
+}
+
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .admin-button-primary {
+    color: #fff;
+}
+
+:root[data-theme="dark"] .empty-cart-state,
+:root[data-theme="dark"] .wishlist-empty,
+:root[data-theme="dark"] .account-profile,
+:root[data-theme="dark"] .account-order,
+:root[data-theme="dark"] .account-empty {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .empty-cart-icon {
+    background: #1a2638;
+    color: var(--muted);
+}
+
+:root[data-theme="dark"] .toast {
+    background: var(--toast-background);
+    color: var(--toast-text);
+}
+
+:root[data-theme="dark"] .mobile-nav-overlay {
+    background: rgba(0, 0, 0, .62);
+}
+
+/* Admin surfaces and controls use the same semantic theme tokens as the store. */
+:root[data-theme="dark"] .admin-page,
+:root[data-theme="dark"] .admin-login-page {
+    background: var(--page-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-app,
+:root[data-theme="dark"] .admin-main {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-sidebar,
+:root[data-theme="dark"] .admin-topbar,
+:root[data-theme="dark"] .admin-stat-card,
+:root[data-theme="dark"] .admin-panel,
+:root[data-theme="dark"] .admin-modal,
+:root[data-theme="dark"] .admin-login-card {
+    border-color: var(--border);
+    background: var(--card-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-modal {
+    background: var(--modal-background);
+}
+
+:root[data-theme="dark"] .admin-table {
+    background: var(--table-background);
+}
+
+:root[data-theme="dark"] .admin-brand,
+:root[data-theme="dark"] .admin-sidebar-footer,
+:root[data-theme="dark"] .admin-account,
+:root[data-theme="dark"] .admin-panel-header,
+:root[data-theme="dark"] .admin-toolbar,
+:root[data-theme="dark"] .admin-table-footer {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .admin-nav-label,
+:root[data-theme="dark"] .admin-breadcrumb,
+:root[data-theme="dark"] .admin-stat-note,
+:root[data-theme="dark"] .admin-chart-label,
+:root[data-theme="dark"] .admin-status-row,
+:root[data-theme="dark"] .admin-table th,
+:root[data-theme="dark"] .admin-table td,
+:root[data-theme="dark"] .admin-order-detail-summary p,
+:root[data-theme="dark"] .admin-order-detail-summary strong,
+:root[data-theme="dark"] .admin-order-demo-note,
+:root[data-theme="dark"] .admin-login-security,
+:root[data-theme="dark"] .admin-back-link {
+    color: var(--muted);
+}
+
+:root[data-theme="dark"] .admin-nav-link,
+:root[data-theme="dark"] .admin-store-link,
+:root[data-theme="dark"] .admin-logout-button,
+:root[data-theme="dark"] .admin-row-button,
+:root[data-theme="dark"] .admin-icon-button,
+:root[data-theme="dark"] .admin-field label {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-nav-link:hover,
+:root[data-theme="dark"] .admin-store-link:hover,
+:root[data-theme="dark"] .admin-logout-button:hover,
+:root[data-theme="dark"] .admin-icon-button:hover {
+    background: var(--hover-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-nav-link.active,
+:root[data-theme="dark"] .admin-stat-icon,
+:root[data-theme="dark"] .admin-login-mark,
+:root[data-theme="dark"] .admin-quick-action > span:first-child {
+    background: #1a2b47;
+    color: #9ab8ff;
+}
+
+:root[data-theme="dark"] .admin-brand,
+:root[data-theme="dark"] .admin-sidebar-footer,
+:root[data-theme="dark"] .admin-account {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .admin-environment {
+    border-color: #67532a;
+    background: #2a2417;
+    color: #f4d58d;
+}
+
+:root[data-theme="dark"] .admin-notice {
+    border-color: #67532a;
+    background: #2a2417;
+    color: #f4d58d;
+}
+
+:root[data-theme="dark"] .admin-button-secondary,
+:root[data-theme="dark"] .admin-icon-button,
+:root[data-theme="dark"] .admin-pagination button {
+    border-color: var(--border);
+    background: var(--card-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-button-secondary:hover,
+:root[data-theme="dark"] .admin-pagination button:hover {
+    background: var(--hover-background);
+}
+
+:root[data-theme="dark"] .admin-button-danger {
+    border-color: #6a3335;
+    background: #321d23;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .admin-button-danger:hover,
+:root[data-theme="dark"] .admin-row-button.danger:hover {
+    background: #482229;
+}
+
+:root[data-theme="dark"] .admin-stat-card,
+:root[data-theme="dark"] .admin-panel {
+    box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="dark"] .admin-quick-action,
+:root[data-theme="dark"] .admin-product-thumb {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .admin-quick-action {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-quick-action:hover,
+:root[data-theme="dark"] .admin-row-button:hover {
+    border-color: #38517a;
+    background: #17263e;
+    color: #a7c0ff;
+}
+
+:root[data-theme="dark"] .admin-search input,
+:root[data-theme="dark"] .admin-toolbar select,
+:root[data-theme="dark"] .admin-toolbar input[type="date"],
+:root[data-theme="dark"] .admin-field input,
+:root[data-theme="dark"] .admin-field textarea,
+:root[data-theme="dark"] .admin-field select,
+:root[data-theme="dark"] .admin-inline-input,
+:root[data-theme="dark"] .admin-order-status-select {
+    border-color: var(--border);
+    background: var(--input-background);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .admin-field input::placeholder,
+:root[data-theme="dark"] .admin-field textarea::placeholder {
+    color: var(--muted);
+}
+
+:root[data-theme="dark"] .admin-table th {
+    background: var(--table-header-background);
+}
+
+:root[data-theme="dark"] .admin-table td {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .admin-table tbody tr:hover {
+    background: var(--hover-background);
+}
+
+:root[data-theme="dark"] .admin-badge {
+    background: #252f40;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .admin-badge.is-success {
+    background: #143427;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .admin-badge.is-warning {
+    background: #3a2e16;
+    color: #fcd34d;
+}
+
+:root[data-theme="dark"] .admin-badge.is-danger {
+    background: #3c2024;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .admin-badge.is-info {
+    background: #1d2b49;
+    color: #a5c1ff;
+}
+
+:root[data-theme="dark"] .admin-chart-bar-wrap,
+:root[data-theme="dark"] .admin-stock-track {
+    background: #263246;
+}
+
+:root[data-theme="dark"] .admin-chart-bar {
+    background: #5878bc;
+}
+
+:root[data-theme="dark"] .admin-modal-backdrop {
+    background: rgba(0, 0, 0, .68);
+}
+
+:root[data-theme="dark"] .admin-toast {
+    border-color: #28523b;
+    background: #142a20;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .admin-form-message {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .admin-account,
+:root[data-theme="dark"] .admin-sidebar-footer {
+    background: var(--card-background);
+}
+
+:root[data-theme="dark"] .admin-avatar {
+    background: #1a2b47;
+    color: #a7c0ff;
+}
+
+:root[data-theme="dark"] .admin-sidebar-scrim:not([hidden]) {
+    background: rgba(0, 0, 0, .62);
+}
+
+@media (max-width: 480px) {
+    .theme-toggle {
+        width: 32px;
+        height: 32px;
+    }
+
+    .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-menu-btn {
+        display: inline-flex;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .theme-toggle,
+    .category-card,
+    .category-card .category-icon {
+        transition: none;
+    }
+}

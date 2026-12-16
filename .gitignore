@@ -1,0 +1,5 @@
+node_modules/
+ecommerce/dist/
+.env
+.env.*
+!.env.example

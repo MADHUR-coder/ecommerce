@@ -1,11 +1,12 @@
 {
   "name": "aura-ecommerce",
   "version": "1.0.0",
-  "description": "Aura E-Commerce Storefront - Multi-page Vanilla JavaScript Application",
+  "description": "Aura E-Commerce unified React storefront",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "npm --prefix .. start",
+    "dev": "npm --prefix .. run dev",
+    "build": "npm --prefix .. run build"
   },
   "keywords": [
     "ecommerce",

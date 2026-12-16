@@ -87,3 +87,39 @@
 .auth-footer a:hover {
     text-decoration: underline;
 }
+
+.auth-password-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.auth-password-heading .form-label {
+    margin-bottom: 0;
+}
+
+.auth-help-text,
+.auth-password-error {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+}
+
+.auth-help-text {
+    color: var(--muted);
+}
+
+.auth-password-error,
+.auth-form-message {
+    color: var(--danger);
+}
+
+.auth-form-message {
+    margin-bottom: var(--spacing-md);
+    text-align: center;
+}
+
+.auth-register-submit {
+    margin-top: var(--spacing-md);
+}

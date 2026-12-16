@@ -225,6 +225,11 @@
     color: var(--danger);
 }
 
+.wishlist-btn.is-wishlisted {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
 .pd-meta {
     font-size: 0.9rem;
     color: var(--muted);

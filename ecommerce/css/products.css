@@ -200,6 +200,14 @@
     color: white;
 }
 
+.btn-icon.is-wishlisted {
+    color: var(--danger);
+}
+
+.btn-icon.is-wishlisted:hover {
+    color: white;
+}
+
 .product-info {
     padding: var(--spacing-md);
     flex-grow: 1;
