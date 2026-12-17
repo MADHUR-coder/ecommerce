@@ -1,19 +1,28 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import AuthLayout, { createDemoUser } from './AuthLayout.jsx';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AuthLayout from './AuthLayout.jsx';
+import { getApiErrorMessage, useLoginMutation } from '../services/api';
 
 export default function LoginPage() {
     const [message, setMessage] = useState('');
     const navigate = useNavigate();
+    const location = useLocation();
+    const [login, { isLoading }] = useLoginMutation();
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const email = String(form.get('email'));
-
-        createDemoUser(email.split('@')[0], email);
-        setMessage('Logged in successfully!');
-        window.setTimeout(() => navigate('/'), 500);
+        setMessage('');
+        try {
+            await login({
+                email: String(form.get('email')).trim(),
+                password: String(form.get('password')),
+                rememberMe: form.get('remember-me') === 'on'
+            }).unwrap();
+            navigate(location.state?.from?.pathname || '/', { replace: true });
+        } catch (error) {
+            setMessage(getApiErrorMessage(error));
+        }
     }
 
     return (
@@ -28,7 +37,7 @@ export default function LoginPage() {
                 <div className="form-group">
                     <div className="auth-password-heading">
                         <label className="form-label" htmlFor="login-password">Password</label>
-                        <a href="#" className="forgot-link">Forgot Password?</a>
+                        <span className="forgot-link">Forgot Password?</span>
                     </div>
                     <input className="form-control" id="login-password" name="password" type="password" placeholder="••••••••" required />
                 </div>
@@ -37,7 +46,7 @@ export default function LoginPage() {
                     <label htmlFor="remember-me">Remember me for 30 days</label>
                 </div>
                 {message && <p className="auth-form-message" role="status">{message}</p>}
-                <button className="btn btn-primary btn-block" type="submit">Sign In</button>
+                <button className="btn btn-primary btn-block" type="submit" disabled={isLoading}>{isLoading ? 'Signing in…' : 'Sign In'}</button>
             </form>
             <div className="auth-footer">
                 Don't have an account? <Link to="/register">Sign up</Link>

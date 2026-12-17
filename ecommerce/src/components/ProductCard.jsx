@@ -1,20 +1,26 @@
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { formatCurrency } from '../data/catalog';
-import { addToCart, getWishlist, toggleWishlist } from '../utils/store';
+import { productMatches } from '../utils/store';
+import { addCartItem } from '../features/cart/cartSlice';
+import { toggleWishlistItem } from '../features/wishlist/wishlistSlice';
 import { notify } from './ToastNotifications';
 
-export default function ProductCard({ product, onWishlistChange }) {
-  const wishlist = getWishlist();
-  const wishlisted = wishlist.some(item => Number(item.id) === Number(product.id));
+export default function ProductCard({ product }) {
+  const dispatch = useDispatch();
+  const wishlist = useSelector(state => state.wishlist);
+  const wishlisted = wishlist.some(item => productMatches(item, product));
 
   function handleWishlist() {
-    toggleWishlist(product);
-    if (onWishlistChange) onWishlistChange();
+    dispatch(toggleWishlistItem(product));
     notify(wishlisted ? 'Removed from wishlist' : 'Added to wishlist');
   }
 
   function handleAddToCart() {
-    if (addToCart(product)) notify(`${product.name} added to cart`);
+    if (Number(product.stock) > 0) {
+      dispatch(addCartItem({ product }));
+      notify(`${product.name} added to cart`);
+    }
   }
 
   return (

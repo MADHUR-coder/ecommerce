@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
 
 async function connectDB() {
-    if (!process.env.MONGO_URI) {
+    const mongoUri = process.env.MONGO_URI && process.env.MONGO_URI.trim();
+    if (!mongoUri) {
         throw new Error('MONGO_URI is required to connect to MongoDB.');
     }
 
-    const connection = await mongoose.connect(process.env.MONGO_URI);
+    const connection = await mongoose.connect(mongoUri);
     console.log(`MongoDB connected: ${connection.connection.host}`);
     return connection;
 }

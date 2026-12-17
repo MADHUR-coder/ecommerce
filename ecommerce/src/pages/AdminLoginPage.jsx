@@ -1,40 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
+import {
+    getApiErrorMessage,
+    useGetLegacyAdminSessionQuery,
+    useGetMeQuery,
+    useLegacyAdminLoginMutation,
+    useLoginMutation,
+    useLogoutMutation
+} from '../services/api';
 
 export default function AdminLoginPage() {
     const [error, setError] = useState('');
     const [passwordVisible, setPasswordVisible] = useState(false);
-    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { data: userData, isLoading: checkingUser } = useGetMeQuery();
+    const { data: legacySession, isLoading: checkingLegacy } = useGetLegacyAdminSessionQuery();
+    const [login, { isLoading: loginLoading }] = useLoginMutation();
+    const [legacyLogin, { isLoading: legacyLoginLoading }] = useLegacyAdminLoginMutation();
+    const [logout] = useLogoutMutation();
 
     useEffect(() => {
-        let active = true;
-
-        async function checkSession() {
-            try {
-                const response = await fetch('/api/admin/session', { credentials: 'same-origin' });
-                if (!response.ok) {
-                    throw new Error('Could not verify your session. Please reload and try again.');
-                }
-                const session = await response.json();
-                if (active && session.authenticated) {
-                    navigate('/admin/dashboard', { replace: true });
-                }
-            } catch (requestError) {
-                if (active) {
-                    setError(requestError instanceof Error
-                        ? requestError.message
-                        : 'The admin service is unavailable. Start the project server and try again.');
-                }
-            }
+        if (userData?.user?.role === 'admin' || legacySession?.authenticated) {
+            navigate('/admin/dashboard', { replace: true });
         }
-
-        checkSession();
-        return () => {
-            active = false;
-        };
-    }, []);
+    }, [userData, legacySession, navigate]);
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -48,24 +38,21 @@ export default function AdminLoginPage() {
             return;
         }
 
-        setLoading(true);
+        setError('');
         try {
-            const response = await fetch('/api/admin/login', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            });
-            const result = await response.json();
-            if (!response.ok) {
-                throw new Error(result.error || 'Sign-in failed. Please try again.');
+            try {
+                const result = await login({ email: username, password }).unwrap();
+                if (result.user?.role !== 'admin') {
+                    await logout().unwrap();
+                    throw new Error('This account does not have administrator access.');
+                }
+            } catch (authError) {
+                if (authError instanceof Error && !authError.data) throw authError;
+                await legacyLogin({ username, password }).unwrap();
             }
             navigate('/admin/dashboard', { replace: true });
         } catch (requestError) {
-            setError(requestError instanceof Error
-                ? requestError.message
-                : 'Could not reach the admin service. Please try again.');
-            setLoading(false);
+            setError(getApiErrorMessage(requestError));
         }
     }
 
@@ -95,9 +82,9 @@ export default function AdminLoginPage() {
                         </div>
                     </div>
                     {error && <p className="admin-form-message" role="alert">{error}</p>}
-                    <button className="admin-button admin-button-primary admin-login-submit" type="submit" disabled={loading}>
-                        <span>{loading ? 'Signing in…' : 'Sign in'}</span>
-                        <span className="admin-spinner" aria-hidden="true" hidden={!loading}></span>
+                    <button className="admin-button admin-button-primary admin-login-submit" type="submit" disabled={checkingUser || checkingLegacy || loginLoading || legacyLoginLoading}>
+                        <span>{loginLoading || legacyLoginLoading ? 'Signing in…' : checkingUser || checkingLegacy ? 'Checking session…' : 'Sign in'}</span>
+                        <span className="admin-spinner" aria-hidden="true" hidden={!(loginLoading || legacyLoginLoading || checkingUser || checkingLegacy)}></span>
                     </button>
                 </form>
                 <p className="admin-login-security">Your session is protected by a server-side, HttpOnly cookie.</p>

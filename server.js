@@ -1,15 +1,25 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const path = require('path');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 const connectDB = require('./config/db');
+const User = require('./models/User');
+const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
+const orderRoutes = require('./routes/orders');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const allowedFrontendOrigins = new Set([
+    FRONTEND_URL,
+    ...(process.env.FRONTEND_URLS || '').split(',').map(origin => origin.trim())
+].filter(Boolean));
 const publicDir = path.join(__dirname, 'ecommerce');
 const buildDir = path.join(publicDir, 'dist');
 
@@ -27,15 +37,62 @@ app.use((req, res, next) => {
     next();
 });
 app.use(cors({
-    origin: FRONTEND_URL,
+    origin(origin, callback) {
+        if (!origin || allowedFrontendOrigins.has(origin)) return callback(null, true);
+        const error = new Error('Origin is not allowed by CORS.');
+        error.statusCode = 403;
+        return callback(error);
+    },
     credentials: true
 }));
 app.use(express.json({ limit: '4kb' }));
+app.use('/api', (req, res, next) => {
+    const origin = req.get('origin');
+    const changesData = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+    if (changesData && origin && !allowedFrontendOrigins.has(origin)) {
+        return res.status(403).json({ error: 'Request origin is not allowed.' });
+    }
+    return next();
+});
 
 function credentialsMatch(candidate, configured) {
     const candidateHash = crypto.createHash('sha256').update(candidate).digest();
     const configuredHash = crypto.createHash('sha256').update(configured).digest();
     return crypto.timingSafeEqual(candidateHash, configuredHash);
+}
+
+function getCookie(req, name) {
+    const cookie = (req.headers.cookie || '')
+        .split(';')
+        .map(part => part.trim())
+        .find(part => part.startsWith(`${name}=`));
+    if (!cookie) return '';
+    try {
+        return decodeURIComponent(cookie.slice(name.length + 1));
+    } catch {
+        return '';
+    }
+}
+
+async function hasAdminAccess(req) {
+    if (getAdminSession(req)) return true;
+
+    const token = getCookie(req, 'aura_auth_token');
+    if (!token) return false;
+
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+        if (['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(error.name)) {
+            return false;
+        }
+        throw error;
+    }
+
+    if (!payload.sub) return false;
+    const user = await User.findById(payload.sub).select('role');
+    return user?.role === 'admin';
 }
 
 function getAdminSession(req) {
@@ -56,6 +113,14 @@ app.get('/api/health', (req, res) => {
     res.json({ success: true, message: 'Aura backend is running.' });
 });
 
+app.get('/api/ready', (req, res) => {
+    const databaseReady = mongoose.connection.readyState === 1;
+    res.status(databaseReady ? 200 : 503).json({
+        ready: databaseReady,
+        database: databaseReady ? 'connected' : 'disconnected'
+    });
+});
+
 app.get('/api/admin/session', (req, res) => {
     const session = getAdminSession(req);
     res.json({
@@ -74,7 +139,7 @@ app.delete('/api/admin/session', (req, res) => {
 
     res.clearCookie(ADMIN_SESSION_COOKIE, {
         httpOnly: true,
-        sameSite: 'strict',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/'
     });
@@ -84,10 +149,9 @@ app.delete('/api/admin/session', (req, res) => {
 app.post('/api/admin/login', (req, res) => {
     const origin = req.get('origin');
     if (origin) {
-        let allowedOrigin = false;
+        let allowedOrigin = allowedFrontendOrigins.has(origin);
         try {
-            allowedOrigin = new URL(origin).origin === new URL(FRONTEND_URL).origin
-                || new URL(origin).host === req.get('host');
+            allowedOrigin = allowedOrigin || new URL(origin).host === req.get('host');
         } catch {
             allowedOrigin = false;
         }
@@ -139,7 +203,7 @@ app.post('/api/admin/login', (req, res) => {
     });
     res.cookie(ADMIN_SESSION_COOKIE, token, {
         httpOnly: true,
-        sameSite: 'strict',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/',
         maxAge: ADMIN_SESSION_TTL
@@ -147,22 +211,36 @@ app.post('/api/admin/login', (req, res) => {
     return res.json({ authenticated: true, email: emailForSession });
 });
 
+app.use('/api', (req, res, next) => {
+    const session = getAdminSession(req);
+    if (session) req.legacyAdminSession = session;
+    next();
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+
 app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API route not found.' });
 });
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
     const isAdminRoute = req.path === '/admin' || req.path.startsWith('/admin/');
     if (!isAdminRoute) return next();
 
-    const session = getAdminSession(req);
-    if (req.path === '/admin/login' && session) {
-        return res.redirect(302, '/admin/dashboard');
+    try {
+        const authenticated = await hasAdminAccess(req);
+        if (req.path === '/admin/login' && authenticated) {
+            return res.redirect(302, '/admin/dashboard');
+        }
+        if (req.path !== '/admin/login' && !authenticated) {
+            return res.redirect(302, '/admin/login');
+        }
+        return next();
+    } catch (error) {
+        return next(error);
     }
-    if (req.path !== '/admin/login' && !session) {
-        return res.redirect(302, '/admin/login');
-    }
-    return next();
 });
 
 app.use((req, res, next) => {
@@ -215,6 +293,19 @@ app.use((error, req, res, next) => {
     if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
         return res.status(400).json({ error: 'Request body must be valid JSON.' });
     }
+    if (error.code === 11000) {
+        return res.status(409).json({ error: 'A record with the same unique value already exists.' });
+    }
+    if (error.name === 'ValidationError') {
+        const messages = Object.values(error.errors).map(validationError => validationError.message);
+        return res.status(400).json({ error: messages.join(' ') });
+    }
+    if (error.name === 'CastError') {
+        return res.status(400).json({ error: 'A supplied ID or field value is invalid.' });
+    }
+    if (Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 600) {
+        return res.status(error.statusCode).json({ error: error.message });
+    }
 
     console.error('Request error:', error);
     return res.status(500).json({ error: 'Internal server error.' });
@@ -230,16 +321,20 @@ function listen(port) {
             listen(port + 1);
         } else {
             console.error('Server error:', error);
+            process.exitCode = 1;
         }
     });
 }
 
-if (process.env.MONGO_URI) {
-    connectDB().catch(error => {
-        console.error('MongoDB connection failed:', error.message);
-    });
-} else {
-    console.warn('MONGO_URI is not set; MongoDB connection was skipped.');
+async function startServer() {
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32) {
+        throw new Error('JWT_SECRET must be set to a secret of at least 32 characters.');
+    }
+    await connectDB();
+    listen(PORT);
 }
 
-listen(PORT);
+startServer().catch(error => {
+    console.error('Backend startup failed:', error.message);
+    process.exitCode = 1;
+});

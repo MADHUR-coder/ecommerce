@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import AuthLayout, { createDemoUser } from './AuthLayout.jsx';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AuthLayout from './AuthLayout.jsx';
+import { getApiErrorMessage, useRegisterMutation } from '../services/api';
 
 export default function RegisterPage() {
     const [passwordError, setPasswordError] = useState(false);
     const [message, setMessage] = useState('');
     const navigate = useNavigate();
+    const location = useLocation();
+    const [register, { isLoading }] = useRegisterMutation();
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         const name = String(form.get('name'));
@@ -21,9 +24,13 @@ export default function RegisterPage() {
         }
 
         setPasswordError(false);
-        createDemoUser(name, email);
-        setMessage('Account created successfully!');
-        window.setTimeout(() => navigate('/'), 500);
+        setMessage('');
+        try {
+            await register({ name: name.trim(), email: email.trim(), password }).unwrap();
+            navigate(location.state?.from?.pathname || '/', { replace: true });
+        } catch (error) {
+            setMessage(getApiErrorMessage(error));
+        }
     }
 
     return (
@@ -54,7 +61,7 @@ export default function RegisterPage() {
                     {passwordError && <small className="auth-password-error" role="alert">Passwords do not match.</small>}
                 </div>
                 {message && <p className="auth-form-message" role="status">{message}</p>}
-                <button className="btn btn-primary btn-block auth-register-submit" type="submit">Create Account</button>
+                <button className="btn btn-primary btn-block auth-register-submit" type="submit" disabled={isLoading}>{isLoading ? 'Creating account…' : 'Create Account'}</button>
             </form>
             <div className="auth-footer">
                 Already have an account? <Link to="/login">Sign in</Link>

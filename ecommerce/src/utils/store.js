@@ -17,6 +17,11 @@ export function saveCart(cart) {
   window.dispatchEvent(new Event('aura:cart-updated'));
 }
 
+export function saveWishlist(wishlist) {
+  localStorage.setItem('aura_wishlist', JSON.stringify(wishlist));
+  window.dispatchEvent(new Event('aura:wishlist-updated'));
+}
+
 export function getWishlist() {
   const wishlist = readJson('aura_wishlist', []);
   return Array.isArray(wishlist) ? wishlist : [];
@@ -24,19 +29,47 @@ export function getWishlist() {
 
 export function toggleWishlist(product) {
   const wishlist = getWishlist();
-  const exists = wishlist.some(item => Number(item.id) === Number(product.id));
-  const next = exists ? wishlist.filter(item => Number(item.id) !== Number(product.id)) : [...wishlist, product];
-  localStorage.setItem('aura_wishlist', JSON.stringify(next));
-  window.dispatchEvent(new Event('aura:wishlist-updated'));
+  const exists = wishlist.some(item => productMatches(item, product));
+  const productId = String(product._id || product.id);
+  const next = exists
+    ? wishlist.filter(item => !productMatches(item, product))
+    : [...wishlist, { ...product, id: productId, productId, legacyId: product.legacyId ?? null }];
+  saveWishlist(next);
   return next;
+}
+
+export function productMatches(item, product) {
+  const productId = String(product._id || product.id || '');
+  const storedId = String(item.productId || item._id || item.id || '');
+  if (productId && storedId === productId) return true;
+  if (product.legacyId !== undefined && product.legacyId !== null) {
+    return String(item.legacyId ?? item.id ?? '') === String(product.legacyId);
+  }
+  return false;
 }
 
 export function addToCart(product, quantity = 1) {
   if (Number(product.stock) <= 0) return false;
   const cart = getCart();
-  const item = cart.find(entry => Number(entry.id) === Number(product.id));
-  if (item) item.quantity = (Number(item.quantity) || 0) + quantity;
-  else cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, quantity });
+  const item = cart.find(entry => productMatches(entry, product));
+  const productId = String(product._id || product.id);
+  if (item) {
+    item.id = productId;
+    item.productId = productId;
+    item.legacyId = product.legacyId ?? item.legacyId ?? null;
+    item.quantity = Math.min(product.stock, (Number(item.quantity) || 0) + quantity);
+  } else {
+    cart.push({
+      id: productId,
+      productId,
+      legacyId: product.legacyId ?? null,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      stock: product.stock,
+      quantity: Math.min(product.stock, quantity)
+    });
+  }
   saveCart(cart);
   return true;
 }
@@ -47,7 +80,7 @@ export function getRecentlyViewed() {
 }
 
 export function recordRecentlyViewed(product) {
-  const products = getRecentlyViewed().filter(item => Number(item.id) !== Number(product.id));
-  products.unshift({ id: product.id });
+  const products = getRecentlyViewed().filter(item => !productMatches(item, product));
+  products.unshift({ id: String(product._id || product.id), legacyId: product.legacyId ?? null });
   localStorage.setItem('aura_recently_viewed', JSON.stringify(products.slice(0, 8)));
 }

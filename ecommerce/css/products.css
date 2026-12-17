@@ -274,6 +274,15 @@
     color: var(--muted);
 }
 
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    margin-top: var(--spacing-xl);
+}
+
 .empty-state svg {
     color: var(--border);
     margin-bottom: var(--spacing-md);

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { getCart, getWishlist } from '../utils/store';
+import { useSelector } from 'react-redux';
+import { useGetMeQuery, useLogoutMutation } from '../services/api';
 import ThemeToggle from './ThemeToggle';
+import { notify } from './ToastNotifications';
 
 function Icon({ name }) {
   const paths = {
@@ -15,18 +17,14 @@ function Icon({ name }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-function readUser() {
-  try {
-    return JSON.parse(localStorage.getItem('aura_user') || 'null');
-  } catch {
-    return null;
-  }
-}
-
 export default function StoreHeader() {
-  const [cartCount, setCartCount] = useState(() => getCart().reduce((sum, item) => sum + (Number(item.quantity) || 0), 0));
-  const [wishlistCount, setWishlistCount] = useState(() => getWishlist().length);
-  const [user, setUser] = useState(readUser);
+  const cart = useSelector(state => state.cart);
+  const wishlist = useSelector(state => state.wishlist);
+  const { data: userData } = useGetMeQuery();
+  const [logoutRequest] = useLogoutMutation();
+  const cartCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const wishlistCount = wishlist.length;
+  const user = userData?.user || null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -35,24 +33,6 @@ export default function StoreHeader() {
   const navigate = useNavigate();
   const accountRef = useRef(null);
   const searchRef = useRef(null);
-
-  useEffect(() => {
-    const updateCounts = () => {
-      setCartCount(getCart().reduce((sum, item) => sum + (Number(item.quantity) || 0), 0));
-      setWishlistCount(getWishlist().length);
-    };
-    const updateUser = () => setUser(readUser());
-    window.addEventListener('aura:cart-updated', updateCounts);
-    window.addEventListener('aura:wishlist-updated', updateCounts);
-    window.addEventListener('aura:user-updated', updateUser);
-    window.addEventListener('storage', updateUser);
-    return () => {
-      window.removeEventListener('aura:cart-updated', updateCounts);
-      window.removeEventListener('aura:wishlist-updated', updateCounts);
-      window.removeEventListener('aura:user-updated', updateUser);
-      window.removeEventListener('storage', updateUser);
-    };
-  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -87,15 +67,18 @@ export default function StoreHeader() {
     setSearchOpen(false);
   }
 
-  function logout() {
-    localStorage.removeItem('aura_user');
-    setUser(null);
-    setAccountOpen(false);
-    window.dispatchEvent(new Event('aura:user-updated'));
-    navigate('/');
+  async function logout() {
+    try {
+      await logoutRequest().unwrap();
+      setAccountOpen(false);
+      navigate('/');
+      notify('You have been signed out.');
+    } catch (error) {
+      notify(error?.data?.error || 'Could not sign out. Please try again.');
+    }
   }
 
-  const username = String(user?.username || user?.name || user?.email?.split('@')[0] || '').trim();
+  const username = String(user?.name || user?.email?.split('@')[0] || '').trim();
   const initial = username.trim().charAt(0).toUpperCase();
   const links = [['/', 'Home'], ['/products', 'Shop'], ['/about', 'About Us'], ['/contact', 'Contact Us']];
 

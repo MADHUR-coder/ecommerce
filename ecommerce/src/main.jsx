@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { store } from './app/store.js';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import '../css/style.css';
 import '../css/home.css';
@@ -18,9 +20,11 @@ if (!root) {
 }
 
 createRoot(root).render(
-    <BrowserRouter>
-        <ThemeProvider>
-            <App />
-        </ThemeProvider>
-    </BrowserRouter>
+    <Provider store={store}>
+        <BrowserRouter>
+            <ThemeProvider>
+                <App />
+            </ThemeProvider>
+        </BrowserRouter>
+    </Provider>
 );

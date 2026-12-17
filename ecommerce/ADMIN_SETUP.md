@@ -1,38 +1,18 @@
 # Aura admin panel
 
-The storefront homepage, login, registration, admin sign-in, and admin dashboard use React. The other storefront pages continue to use their existing HTML and JavaScript.
+The admin panel uses the backend API for MongoDB products, inventory, customer orders, and sales totals. Its existing layout and theme are unchanged.
 
-Install dependencies once with `npm install` from the repository root. For development, run `npm run dev` from the repository root (or `npm run dev` from `ecommerce`) and open the Vite URL shown in the terminal. The development command starts both the site and its admin API.
+## Local development
 
-For production-style use, run `npm start` from the repository root (or `npm start` from `ecommerce`). This builds the React application and starts the site server. Open `/admin/login` to sign in.
+1. Follow the backend and database setup in [the project guide](../DATABASE_GUIDE.md), including the root `.env`.
+2. Run `npm install` once from the repository root.
+3. Run `npm run dev` from the root and open the Vite URL.
+4. Sign in at `/admin/login` with a database admin created by `npm run create:admin`, or with the existing legacy `ADMIN_EMAIL` / `ADMIN_PASSWORD` credentials.
 
-## Configure administrator access
+The Vite development server proxies `/api` to the backend on port `5000` (or the configured `PORT`). The legacy admin session remains available during migration. The newer admin account uses the same HttpOnly cookie authentication as customer accounts; backend middleware authorizes all admin operations.
 
-The server requires both `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set them in the server process environment using your local environment or deployment secret manager, then restart the server. Do not commit credentials or put them in browser JavaScript.
+## Production setup
 
-For example, in PowerShell, use a credential prompt and start the server in the same terminal:
+For Vercel, set `VITE_API_BASE_URL` to the Render API origin with `/api` appended, for example `https://your-api.onrender.com/api`. For Render, set the server-side secrets listed in the project guide and allow the deployed Vercel origin through `FRONTEND_URL`. Never put MongoDB credentials, JWT secrets, or admin passwords in frontend environment variables.
 
-```powershell
-$admin = Get-Credential -UserName "admin@example.com"
-$env:ADMIN_EMAIL = $admin.UserName
-$env:ADMIN_PASSWORD = $admin.GetNetworkCredential().Password
-npm start
-```
-
-If either variable is absent, sign-in returns a clear configuration error; there is no default account or frontend password.
-
-Successful sign-ins use an eight-hour, server-side session and an `HttpOnly`, `SameSite=Strict` cookie. Sessions are held in server memory and are invalidated when the server restarts. In production, serve the site over HTTPS and set `NODE_ENV=production` so the session cookie is marked `Secure`.
-
-## Demo data and production integration
-
-This project has no product/order database, customer service, or payment-provider integration. Admin product edits and demo checkout orders are stored in the current browser's `localStorage`; they are not shared between browsers and are not durable server records. Product edits are also read by the storefront in that browser. Customer counts represent distinct recorded order email addresses, not all registered accounts.
-
-Order totals are not reported as revenue. Checkout records remain unconfirmed until a payment integration supplies verified payment data; changing fulfilment status does not change payment status. Any future integration must map a trusted server-verified payment to `paymentStatus: "paid"` and `paymentConfirmed: true` before it can be treated as confirmed.
-
-Before using the panel for a live store, replace the browser demo storage in the React admin utilities with authenticated server APIs, enforce authorization and validation on those APIs, connect inventory and orders to the database, and use payment-provider webhooks or an equivalent trusted server-side verification flow for payment status and revenue.
-
-## Backend foundation
-
-The Express API listens on port `5000` by default. Copy the root `.env.example` to `.env` and set `MONGO_URI` before using MongoDB. `FRONTEND_URL` may be left blank for the local Vite default (`http://localhost:5173`). The health endpoint is available at `http://localhost:5000/api/health`.
-
-Use `npm run dev:backend` to run only the API with automatic restarts, `npm run start:backend` to run the API without automatic restarts, or `npm run dev` to run the API and existing Vite frontend together.
+The admin dashboard reads products, orders, stock, and summary totals from the API. Payment status remains pending until a payment provider is integrated; the checkout form does not collect or transmit card details.

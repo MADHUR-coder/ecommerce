@@ -141,6 +141,18 @@ h3 { font-size: 1.5rem; }
     cursor: not-allowed;
 }
 
+.btn.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.error-text {
+    display: block;
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
 /* ==========================================================================
    Header & Navbar
    ========================================================================== */
